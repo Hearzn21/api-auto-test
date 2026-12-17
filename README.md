@@ -68,7 +68,6 @@ api-auto-test/
 ├── performance/               # Locust 压测脚本与结果
 ├── .github/workflows/ci.yml   # CI 流水线
 ├── scripts/                   # run.sh(Linux)/ run.ps1(Windows)/ init_db.sql
-├── docs/                      # 学习路线.md / 面试问答.md
 ├── pytest.ini                 # pytest 配置(含 Allure 输出)
 └── requirements.txt
 ```
@@ -174,11 +173,6 @@ git push -u origin main
 1. 修改 `tests/config/config.yaml` 的 `base_url` 与 `db_url`
 2. 在 `tests/api/` 下为每个接口写一个封装方法(如 `user_api.py` 的写法)
 3. 在 `tests/testcases/` 写用例,复用现有 fixtures 与断言风格
-
-## 学习资料
-
-- [docs/学习路线.md](docs/学习路线.md):0 基础 → 系统掌握,11 个阶段 + 动手练习 + 从零复现挑战
-- [docs/面试问答.md](docs/面试问答.md):25 道面试高频题,结合本项目设计的可背诵回答
 
 ## FAQ
 
