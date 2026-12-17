@@ -32,6 +32,8 @@ flowchart LR
     CI[GitHub Actions] -->|定时/推送触发| SVC
     CI --> TC
     LOC[Locust 压测] --> SVC
+    AIG[AI 用例生成工具] -->|读取 OpenAPI 规范| SVC
+    AIG -->|生成用例| TC
 ```
 
 ## 技术栈
@@ -170,24 +172,15 @@ pytest -n 4                          # 4 进程并行(xdist)
 
 ## CI/CD(GitHub Actions)
 
-上传 GitHub 后自动生效,流水线内容见 [.github/workflows/ci.yml](.github/workflows/ci.yml):
+流水线已配置完成,内容见 [.github/workflows/ci.yml](.github/workflows/ci.yml),每次推送自动触发:
 
 1. 拉取 ubuntu + MySQL 8 服务容器
 2. 安装依赖 → 以 MySQL 启动被测服务(验证 SQLite 之外的第二种数据库)
 3. 执行全部测试(失败自动重试 1 次)
 4. Locust 冒烟压测
-5. 生成 Allure 报告并上传为构建产物(Artifacts,保留 14 天)
-6. 每天 00:00(北京时间)定时回归;文件末尾附钉钉失败通知示例
-
-## 上传到 GitHub
-
-```bash
-git remote add origin https://github.com/<你的用户名>/api-auto-test.git
-git push -u origin main
-```
-
-> 先到 github.com 新建空仓库(不要勾选初始化 README),仓库名建议 `api-auto-test`。
-> 上传成功后,把 README 顶部的 `YOUR_NAME` 替换为你的用户名,badge 即会显示流水线状态。
+5. AI 用例生成与执行演示(离线规则模式)
+6. 生成 Allure 报告并上传为构建产物(Artifacts,保留 14 天)
+7. 每天 00:00(北京时间)定时回归;文件末尾附钉钉失败通知示例
 
 ## 接入其他被测项目(框架复用)
 
