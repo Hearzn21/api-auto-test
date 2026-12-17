@@ -2,7 +2,7 @@
 
 > 简历项目 · 基于 Python + Pytest 的接口自动化测试框架(含自建 FastAPI 被测服务)
 
-[![CI](https://github.com/YOUR_NAME/api-auto-test/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_NAME/api-auto-test/actions)
+[![CI](https://github.com/Hearzn21/api-auto-test/actions/workflows/ci.yml/badge.svg)](https://github.com/Hearzn21/api-auto-test/actions)
 
 完整链路:被测服务(FastAPI)→ 测试框架(Pytest 分层)→ 测试报告(Allure)→ 性能压测(Locust)→ 持续集成(GitHub Actions)。本地零配置(SQLite),CI 环境自动切换 MySQL 8,验证跨数据库兼容性。
 
