@@ -65,6 +65,9 @@ jobs:
           locust -f performance/locustfile.py --headless -u 5 -r 5 -t 15s \
             --host http://127.0.0.1:8000 --csv=performance/report/smoke --only-summary
 
+      - name: AI 用例生成与执行演示(离线规则模式)
+        run: python -m ai.cli all --service-url http://127.0.0.1:8000 --mock --limit 30
+
       - name: 生成 Allure 报告
         if: always()
         uses: simple-elf/allure-report-action@master

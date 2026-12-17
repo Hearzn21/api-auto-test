@@ -1,0 +1,383 @@
+[
+  {
+    "id": "TC_001",
+    "name": "注册-成功",
+    "method": "POST",
+    "path": "/api/register",
+    "json_body": {
+      "username": "__random__",
+      "password": "Abc@123456"
+    },
+    "expected_status": 201,
+    "expected_code": "0",
+    "description": "正常流:合法用户名与密码,等价类有效值",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "files": null
+  },
+  {
+    "id": "TC_002",
+    "name": "注册-重复用户名",
+    "method": "POST",
+    "path": "/api/register",
+    "requires_existing_user": true,
+    "json_body": {
+      "username": "__existing_user__",
+      "password": "__existing_password__"
+    },
+    "expected_status": 409,
+    "expected_code": "USER_EXISTS",
+    "description": "异常流:用户名唯一性约束",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "files": null
+  },
+  {
+    "id": "TC_003",
+    "name": "注册-用户名过短",
+    "method": "POST",
+    "path": "/api/register",
+    "json_body": {
+      "username": "ab",
+      "password": "Abc@123456"
+    },
+    "expected_status": 422,
+    "description": "边界值:用户名最小长度 3,取 2 字符",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "files": null
+  },
+  {
+    "id": "TC_004",
+    "name": "注册-用户名类型错误",
+    "method": "POST",
+    "path": "/api/register",
+    "json_body": {
+      "username": 12345,
+      "password": "Abc@123456"
+    },
+    "expected_status": 422,
+    "description": "参数校验:字段类型错误",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "files": null
+  },
+  {
+    "id": "TC_005",
+    "name": "注册-缺少密码字段",
+    "method": "POST",
+    "path": "/api/register",
+    "json_body": {
+      "username": "__random__"
+    },
+    "expected_status": 422,
+    "description": "参数校验:必填字段缺失",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "files": null
+  },
+  {
+    "id": "TC_006",
+    "name": "登录-成功",
+    "method": "POST",
+    "path": "/api/login",
+    "requires_existing_user": true,
+    "json_body": {
+      "username": "__existing_user__",
+      "password": "__existing_password__"
+    },
+    "expected_status": 200,
+    "expected_code": "0",
+    "description": "正常流:正确凭据登录并返回 token",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "files": null
+  },
+  {
+    "id": "TC_007",
+    "name": "登录-密码错误",
+    "method": "POST",
+    "path": "/api/login",
+    "requires_existing_user": true,
+    "json_body": {
+      "username": "__existing_user__",
+      "password": "Wrong@123"
+    },
+    "expected_status": 401,
+    "expected_code": "BAD_CREDENTIALS",
+    "description": "异常流:错误密码统一返回 401",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "files": null
+  },
+  {
+    "id": "TC_008",
+    "name": "登录-空用户名空密码",
+    "method": "POST",
+    "path": "/api/login",
+    "json_body": {
+      "username": "",
+      "password": ""
+    },
+    "expected_status": 401,
+    "expected_code": "BAD_CREDENTIALS",
+    "description": "边界值:空输入不泄露用户是否存在",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "files": null
+  },
+  {
+    "id": "TC_009",
+    "name": "上传-成功",
+    "method": "POST",
+    "path": "/api/files/upload",
+    "requires_auth": true,
+    "files": {
+      "file": {
+        "filename": "ai_test.txt",
+        "size": 1024
+      }
+    },
+    "expected_status": 201,
+    "expected_code": "0",
+    "description": "正常流:1KB 文本文件上传",
+    "requires_existing_file": false,
+    "json_body": null
+  },
+  {
+    "id": "TC_010",
+    "name": "上传-缺少 token",
+    "method": "POST",
+    "path": "/api/files/upload",
+    "files": {
+      "file": {
+        "filename": "a.txt",
+        "size": 8
+      }
+    },
+    "expected_status": 401,
+    "expected_code": "NO_TOKEN",
+    "description": "鉴权:未携带认证令牌",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "json_body": null
+  },
+  {
+    "id": "TC_011",
+    "name": "上传-空文件内容",
+    "method": "POST",
+    "path": "/api/files/upload",
+    "requires_auth": true,
+    "files": {
+      "file": {
+        "filename": "empty.txt",
+        "size": 0
+      }
+    },
+    "expected_status": 400,
+    "expected_code": "EMPTY_FILE",
+    "description": "边界值:0 字节文件",
+    "requires_existing_file": false,
+    "json_body": null
+  },
+  {
+    "id": "TC_012",
+    "name": "上传-空文件名",
+    "method": "POST",
+    "path": "/api/files/upload",
+    "requires_auth": true,
+    "files": {
+      "file": {
+        "filename": "",
+        "size": 8
+      }
+    },
+    "expected_status": 400,
+    "expected_code": "EMPTY_FILENAME",
+    "description": "边界值:文件名为空",
+    "requires_existing_file": false,
+    "json_body": null
+  },
+  {
+    "id": "TC_013",
+    "name": "上传-超过大小上限",
+    "method": "POST",
+    "path": "/api/files/upload",
+    "requires_auth": true,
+    "files": {
+      "file": {
+        "filename": "big.bin",
+        "size": 10485761
+      }
+    },
+    "expected_status": 413,
+    "expected_code": "FILE_TOO_LARGE",
+    "description": "边界值:10MB 上限 + 1 字节",
+    "requires_existing_file": false,
+    "json_body": null
+  },
+  {
+    "id": "TC_014",
+    "name": "列表-成功",
+    "method": "GET",
+    "path": "/api/files/list",
+    "requires_auth": true,
+    "expected_status": 200,
+    "expected_code": "0",
+    "description": "正常流:返回当前用户文件列表",
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_015",
+    "name": "列表-缺少 token",
+    "method": "GET",
+    "path": "/api/files/list",
+    "expected_status": 401,
+    "expected_code": "NO_TOKEN",
+    "description": "鉴权:未携带认证令牌",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_016",
+    "name": "下载-成功",
+    "method": "GET",
+    "path": "/api/files/download/__existing_file_id__",
+    "requires_auth": true,
+    "requires_existing_file": true,
+    "expected_status": 200,
+    "description": "正常流:下载自己上传的文件",
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_017",
+    "name": "下载-文件不存在",
+    "method": "GET",
+    "path": "/api/files/download/99999999",
+    "requires_auth": true,
+    "expected_status": 404,
+    "expected_code": "FILE_NOT_FOUND",
+    "description": "异常流:资源不存在",
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_018",
+    "name": "下载-缺少 token",
+    "method": "GET",
+    "path": "/api/files/download/1",
+    "expected_status": 401,
+    "expected_code": "NO_TOKEN",
+    "description": "鉴权:未携带认证令牌",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_019",
+    "name": "删除-成功",
+    "method": "DELETE",
+    "path": "/api/files/__existing_file_id__",
+    "requires_auth": true,
+    "requires_existing_file": true,
+    "expected_status": 200,
+    "expected_code": "0",
+    "description": "正常流:删除自己的文件",
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_020",
+    "name": "删除-文件不存在",
+    "method": "DELETE",
+    "path": "/api/files/99999999",
+    "requires_auth": true,
+    "expected_status": 404,
+    "expected_code": "FILE_NOT_FOUND",
+    "description": "异常流:删除不存在的资源",
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_021",
+    "name": "删除-缺少 token",
+    "method": "DELETE",
+    "path": "/api/files/1",
+    "expected_status": 401,
+    "expected_code": "NO_TOKEN",
+    "description": "鉴权:未携带认证令牌",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_022",
+    "name": "健康检查",
+    "method": "GET",
+    "path": "/health",
+    "expected_status": 200,
+    "description": "正常流:服务存活探测",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_023",
+    "name": "慢接口-正常返回",
+    "method": "GET",
+    "path": "/api/debug/slow?seconds=0",
+    "expected_status": 200,
+    "expected_code": "0",
+    "description": "正常流:调试慢接口 0 秒睡眠",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_024",
+    "name": "调试接口-服务端 500",
+    "method": "GET",
+    "path": "/api/debug/error",
+    "expected_status": 500,
+    "description": "异常流:模拟服务端内部错误",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_025",
+    "name": "路由不存在",
+    "method": "GET",
+    "path": "/api/no_such_route",
+    "expected_status": 404,
+    "description": "异常流:访问未定义路由",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  },
+  {
+    "id": "TC_026",
+    "name": "方法不允许",
+    "method": "GET",
+    "path": "/api/register",
+    "expected_status": 405,
+    "description": "异常流:对 POST 接口使用 GET",
+    "requires_auth": false,
+    "requires_existing_file": false,
+    "json_body": null,
+    "files": null
+  }
+]

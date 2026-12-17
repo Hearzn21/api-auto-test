@@ -12,6 +12,7 @@
 - **分层测试框架**:config / common / api / testcases 四层解耦,换一个被测项目只需改配置 + 新增接口封装
 - **42 个自动化用例**:覆盖正常流、边界值、异常场景、鉴权、权限隔离、数据库一致性,一次运行 2 秒多完成
 - **双数据库方案**:本地 SQLite 零配置跑通,CI 中零代码改动切换 MySQL 8,SQLAlchemy 屏蔽方言差异
+- **AI 测试用例生成**:基于 OpenAPI 规范 + 大模型(DeepSeek)自动生成用例,含规则降级模式、结构校验与自动执行,以"用例有效率"量化生成质量
 - **完整工程化**:Allure 报告、Locust 压测、GitHub Actions 定时回归、失败重试、一键运行脚本(Windows/Linux)
 
 ## 架构
@@ -44,6 +45,7 @@ flowchart LR
 | SQLAlchemy + SQLite/MySQL | 数据存储与数据库断言 |
 | Allure | 测试报告 |
 | Locust | 性能压测 |
+| DeepSeek API(大模型)| AI 测试用例自动生成 |
 | GitHub Actions | CI/CD 与定时回归 |
 | Git | 版本控制 |
 
@@ -66,6 +68,7 @@ api-auto-test/
 │   ├── api/                   #   接口封装层(与用例解耦)
 │   └── testcases/             #   测试用例 + conftest fixtures
 ├── performance/               # Locust 压测脚本与结果
+├── ai/                        # AI 测试用例生成工具(OpenAPI 规范 + 大模型)
 ├── .github/workflows/ci.yml   # CI 流水线
 ├── scripts/                   # run.sh(Linux)/ run.ps1(Windows)/ init_db.sql
 ├── pytest.ini                 # pytest 配置(含 Allure 输出)
@@ -144,6 +147,26 @@ pytest -n 4                          # 4 进程并行(xdist)
 ```
 
 冒烟实测:70 请求 / 0 失败 / 聚合 RPS 5.12 / 响应中位数 6ms。压测脚本按真实用户行为设计:每个虚拟用户先注册登录,再按权重执行上传(3)/列表(2)/下载(1)/删除(1)。
+
+## AI 测试用例生成工具(ai/)
+
+基于被测服务 OpenAPI 规范 + 大模型自动生成接口测试用例,并自动执行统计"用例有效率"。
+
+```bash
+# 大模型模式(需申请 DeepSeek API Key:https://platform.deepseek.com,费用极低)
+# Windows: set DEEPSEEK_API_KEY=sk-xxxx    Linux: export DEEPSEEK_API_KEY=sk-xxxx
+.venv\Scripts\python -m ai.cli generate --service-url http://127.0.0.1:8000 --limit 30
+.venv\Scripts\python -m ai.cli run --service-url http://127.0.0.1:8000 --cases ai\data\generated_cases.json
+
+# 离线规则模式(无需 API Key,CI 中即用此模式演示)
+.venv\Scripts\python -m ai.cli all --service-url http://127.0.0.1:8000 --mock
+```
+
+工作流程:拉取服务 OpenAPI 规范 → 提示词工程(约束按等价类/边界值设计、只输出 JSON)→ 大模型生成 → 结构校验(字段/方法/路径合法性,非法用例拒绝并记录原因)→ 自动执行 → 统计用例有效率。内置规则生成器既是离线演示,也是大模型不可用时的降级方案。
+
+样例见 [ai/data/sample_cases.json](ai/data/sample_cases.json);规则模式实测 26/26 通过。
+
+扩展方向:作为"AI 用例生成"模块接入测试平台(TestHub 等)、失败用例自动修复建议、生成结果人工审核流;工具面向任何支持 OpenAPI 的服务,不限本仓库被测服务。
 
 ## CI/CD(GitHub Actions)
 
