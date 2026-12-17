@@ -1,0 +1,89 @@
+name: API 自动化测试流水线
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:        # 支持手动触发
+  schedule:
+    # 每天 00:00(北京时间)定时回归;UTC 需减 8 小时
+    - cron: "0 16 * * *"
+
+jobs:
+  api-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root123456
+          MYSQL_DATABASE: file_service
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot123456"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 启动被测服务(MySQL 环境)
+        env:
+          DATABASE_URL: mysql+pymysql://root:root123456@127.0.0.1:3306/file_service
+          JWT_SECRET: ci-secret
+        run: |
+          nohup python -m uvicorn server.app:app --host 127.0.0.1 --port 8000 > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/health && exit 0
+            sleep 1
+          done
+          echo "服务启动失败"; cat server.log; exit 1
+
+      - name: 执行自动化测试(失败自动重试 1 次)
+        env:
+          TEST_DB_URL: mysql+pymysql://root:root123456@127.0.0.1:3306/file_service
+          BASE_URL: http://127.0.0.1:8000
+        run: pytest --alluredir=allure-results --reruns 1 --reruns-delay 2
+
+      - name: 接口冒烟压测(Locust)
+        run: |
+          mkdir -p performance/report
+          locust -f performance/locustfile.py --headless -u 5 -r 5 -t 15s \
+            --host http://127.0.0.1:8000 --csv=performance/report/smoke --only-summary
+
+      - name: 生成 Allure 报告
+        if: always()
+        uses: simple-elf/allure-report-action@master
+        with:
+          allure_results: allure-results
+          allure_report: allure-report
+
+      - name: 上传测试报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+          retention-days: 14
+
+      # ---- 失败通知示例(钉钉机器人),需要把 access_token 配置到仓库 Secrets 后取消注释 ----
+      # - name: 失败通知(钉钉)
+      #   if: failure()
+      #   run: |
+      #     curl 'https://oapi.dingtalk.com/robot/send?access_token=${{ secrets.DINGTALK_TOKEN }}' \
+      #       -H 'Content-Type: application/json' \
+      #       -d '{"msgtype":"text","text":{"content":"API 自动化测试失败: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}}'

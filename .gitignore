@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# 运行时产物(数据库文件、上传文件、日志)
+file_service.db
+file_service.db-*
+uploads/
+logs/
+server.log
+
+# Allure 报告(结果与报告均可随时重新生成)
+allure-results/
+allure-report/
+
+# 本地工具(Allure 命令行等,体积大,不入库)
+tools/
+
+# Locust 压测产物
+performance/report/*
+!performance/report/.gitkeep
+
+# IDE
+.idea/
+.vscode/
