@@ -78,7 +78,7 @@ api-auto-test/
 ### 前置要求
 
 - Python 3.10+(本项目用 3.12 验证)
-- 生成 Allure 报告需 Java 8+(本仓库 `tools/allure-2.30.0` 已内置,无需额外安装)
+- 生成 Allure 报告需 Java 8+(本机项目内已内置 `tools/allure-2.30.0`;该目录不入库,新机器安装方式见 FAQ)
 
 ### Windows(一键)
 
@@ -183,7 +183,9 @@ git push -u origin main
 ## FAQ
 
 - **8000 端口被占用?** 换端口启动服务,并同步设置环境变量 `BASE_URL`,或直接修改 config.yaml
-- **没装 Java 无法生成 Allure 报告?** 本仓库 `tools/allure-2.30.0` 需要 Java 8+;CI 中由 GitHub 的 runner 提供 Java,报告会作为 Artifact 上传
+- **没装 Java 无法生成 Allure 报告?** `tools/allure-2.30.0`(本机已内置,未入库)需要 Java 8+;新机器从 [Maven 中央仓库](https://repo.maven.apache.org/maven2/io/qameta/allure/allure-commandline/2.30.0/allure-commandline-2.30.0.zip) 下载同名 zip 解压到 `tools/` 即可;装不上也不影响测试运行,CI 中由 GitHub 的 runner 提供 Java 并自动生成报告 Artifact
+- **失败重试后 Allure 报告里出现重试记录?** 使用 `--reruns` 时,首次失败、重试成功的用例,Allure 会同时保留两次记录,属正常现象,反而便于分析偶发失败
+- **Linux 上 venv 创建报错?** 提示 ensurepip/venv 相关错误时,先执行 `sudo apt install -y python3-venv`
 - **想用 MySQL 本地验证?** 执行 `scripts/init_db.sql` 建库,然后按该文件注释设置 `DATABASE_URL` 与 `TEST_DB_URL` 环境变量
 - **为什么密码哈希用 pbkdf2?** 标准库自带、零依赖、10 万次迭代抗暴力破解;生产环境建议 bcrypt/argon2,替换点只在 `server/security.py`
 
